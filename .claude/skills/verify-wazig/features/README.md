@@ -18,7 +18,7 @@ The `workspace-icons` journey verifies rounded Slack workspace icon badges, the 
 
 ## Thirty-day source sweep
 
-Window: 2026-10-25 through 2026-11-26, ending at `36122c5`. These are source dispositions, not live-pass results.
+Window: 2026-10-31 through 2026-11-30, ending at `15b7f4d`. These are source dispositions, not live-pass results.
 
 | Recent change | Source | Journey or missing prerequisite |
 |---|---|---|
@@ -159,3 +159,38 @@ These are source changes in the bounded history window, not claims of live verif
 - IGSH-1595: the first search after a fresh start finds archived chats -> `archived-search` (fresh app start, Ctrl+F, archived test chat listed on the first try)
 - IGSH-1689: gone media is unavailable at once, server errors back off from 5 s, hub downloads run three at once -> `media-speed` (ten images and voice notes with slow replies, one server error and one gone file; all ten show within 15 seconds)
 - IGSH-1242: GIF picker -> `gif-picker` (Ctrl+K Send a GIF against a loopback GIPHY look-alike: missing-key notice, protected storage, search and download retry, Escape keeps draft and reply, staged original sent once with the reply and caption)
+
+- IGSH-1654: a new message shows as plain sent text with no sending or retrying marker -> `send-once` (normal and archived chat, the sent text appears at most once while the hub still confirms it, no bubble keeps `(sending)` and the outbox is empty)
+- IGSH-1450: Ctrl and Shift click pick several chats -> `archive-bulk` (real Ctrl+click adds a second chat to the selection and the composer keeps its focus)
+- IGSH-1460: a selection strip offers Archive and Cancel -> unreachable: the two-chat fixture never drives the strip's own Archive and Cancel buttons; covered by `src/main.zig` unit coverage, while `archive-bulk` drives the palette `Cancel selection` and Ctrl+E instead
+- IGSH-1775: a long pasted list does not scroll its first lines out of the message box -> `drafts` (pasted numbered list: the composer scrolls to its beginning, the first line stays visible, height stops changing afterwards and stays under half the chat)
+- IGSH-1650: the Contact label is gone from search rows and the sidebar -> `palette-archived` (the archived palette label reads `Name  ·  Archived` with no `Contact` word, and the journey requires the exact label per archived chat)
+- IGSH-1428: Ctrl+K searches the whole chat store on the hub -> unreachable: the people index needs a provider-populated archive and contact set, and no fixture seeds a chat outside the loaded page; covered by `src/people_index.zig` and `src/main.zig` unit coverage, while `palette-archived` proves cached-chat lookup from every view
+- IGSH-1418: delete for everyone -> `hub` (the palette command is only offered with a unified hub and a selected message, and `hub` asserts the exact delete request identity)
+- IGSH-1419: a resend uses a fresh id and an unknown send status waits for a tap -> `hub-fault` (one held attempt, the restored failed bubble and the resend carrying a fresh `client_id`)
+- IGSH-1519: the voice bar shows and controls the note that is playing -> `voice` (real SendInput clicks on the bar resume, pause, step 1.5x then 2x then back to 1x, and the bar appears only outside the playing chat while that chat's row keeps its last message)
+- IGSH-1537: the voice bar and player are drawn inside the message canvas -> `voice` (every step requires the player circle, its play glyph, the speed chip and the time stamp ink to sit inside their own bubble, with no ink outside any bubble)
+- IGSH-1902: the voice row draws a plain-seconds clock, smooth play and pause marks, a round speed chip and a slim timeline -> unreachable: the journey asserts ink inside each bubble, not the glyph shapes or the clock format; covered by `src/main.zig` unit tests
+- IGSH-1898: Slack thread box offers Also send to the chat -> `slack-thread-broadcast` (the box shows `Also send to Verification Threads` and the send carries the broadcast flag)
+- IGSH-1769: Slack replies stay inside their parent when the parent is not loaded -> `slack-threads` (a fresh Slack chat folds under `2 replies` with no inline replies and the sent row carries the parent id)
+- IGSH-1899: read ticks show in one-to-one Signal and Telegram chats -> `read-ticks` (the blue read band is measured on the Signal and Telegram direct chats and no tick band is measured on the Slack chat or the Signal group)
+- IGSH-1307: a quiet grey double tick appears on the newest own message once it is read -> `read-ticks` (the delivered band must hold at least six more grey pixels than the sent band, and the late chat keeps its older message blue while its newest own message stays delivered)
+- IGSH-1121: picking a mention inserts the provider's token -> `slack-mentions` (the popup is measured and must be wider than tall, Enter puts `<@U4A59H6UT>` in the composer, and no raw `<@` markup or fixture id reaches the snapshot or UI Automation)
+- IGSH-1513: the mention list opens above the composer and resolves every sender -> `slack-mentions` (exact rendered names for the cached, unknown, labelled, guest and Slack Connect cases, the `@someone` fallback and the kept report link target)
+- IGSH-1542: the caret after an emoji uses the width the line is painted at -> unreachable: `caret` types ASCII only and a mixed emoji line needs a measured glyph-edge oracle; covered by `src/text_draw.zig` unit tests
+- IGSH-1515: the caret counts an emoji as one character -> unreachable: the fixture never types an emoji; covered by `src/directwrite_edit.zig` unit tests
+- IGSH-1877: Slack thread pane and reply row match the approved design -> unreachable: no screenshot measurement of the approved pane geometry is asserted; covered by `src/slack.zig` unit coverage and the `slack-threads` folding checks
+- IGSH-1543: switching the reply style repaints the open chat and closing the pane keeps focus -> unreachable: `slack-threads` covers the saved style and the folding, not the repaint request or the focus return; covered by `src/main.zig` and `src/slack.zig` unit coverage
+- IGSH-1540: an ordinary hub archive records its archive time once -> `archive-return` (the archive log line names the synthetic identity and the returned chat keeps its own state)
+- IGSH-1539: a provider archive flag does not veto a chat returned by a newer message -> `hub-archive` (a durable keep state with zero hub archive requests, archive return and an unknown archive intention settling without a retry)
+- IGSH-1538: the chat row time sits inside the selected highlight -> unreachable: no screenshot edge measurement of the time against the highlight is asserted; covered by `src/font_config.zig` and `tools/test_theme_runtime.py`
+- IGSH-1675: the media log counts each download once -> unreachable: download-log line counting is not read by a journey; covered by `src/media_drain.zig` unit tests and `media-speed` request counts
+- IGSH-1683: every update note line names its ticket and a real title -> unreachable: the fixture suppresses update offers; covered by `src/update.zig` unit tests
+- IGSH-1737: new-message alerts are Windows toasts, so there is no tray icon -> unreachable: a hosted notification-center capture tied to a synthetic incoming message; covered by `src/toast.zig` unit coverage. An accepted notification API call alone is not visible proof
+- IGSH-1360: a Signal or Telegram archive answer is read again so the chat stays archived -> unreachable: the fixture replays no second archive answer; covered by `src/archive_rules.zig` unit tests, while `signal` and `telegram` require the unsupported archive to settle without a retry loop
+- IGSH-1362: a palette pick clears the multi-select -> `archive-bulk` (a palette pick leaves `bulk_selected_count` at zero)
+- IGSH-1410: long composer text keeps clear of the message box icons -> unreachable: the journey measures the box height and scrolling, not the text-to-icon clearance; covered by `src/compose_layout.zig` unit tests, while `drafts` proves the box grows and stops growing
+- IGSH-1417: the reply quote sits inside the bubble and follows the chat's reply style -> unreachable: no journey measures the quote rectangle inside a bubble; covered by `src/main.zig` unit coverage, while `reply` asserts the preview first line and the composer edges instead
+- IGSH-1340: the app hands the colour emoji renderer to the text layer -> unreachable: no screenshot crop of a known colour glyph in a chat row is asserted; covered by `src/text_draw.zig` unit tests
+- IGSH-1341: the message box keeps growing with its text and keeps the text above the icons -> `drafts` (the box grows past the old fixed limit, stops at half the chat, keeps its height after the paste and scrolls to its first line)
+- IGSH-1358: colour emoji in chat rows and the reply preview -> `reply` (the reply preview must carry the original first line with its emoji)

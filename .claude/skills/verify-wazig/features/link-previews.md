@@ -18,7 +18,7 @@
 - Run feature=link-previews on GitHub Actions only. The fake-hub.py --link-previews mode serves synthetic Slack, WhatsApp, Telegram and Signal chats and loopback PNG/HTML responses.
 - Search for each chat through Ctrl+F. Require four real history rows, no raw markup or ampersand entities, linked image media bounds, preview image/title/site and a clean image-free link.
 - Save per-provider screenshots, UIA trees, read-only messages and state. Measure amber inline-image and cobalt card-image pixels from the actual screenshots within their reported bounds.
-- Click the Slack inline image with foreground-checked SendInput and require the existing image viewer window; retain viewer.png and Escape back.
+- Click the Slack inline image with SendInput, which refuses any point outside the app's own process, and require the existing image viewer window; retain viewer.png and Escape back.
 - Reopen the Slack chat and require unchanged page/image request counts. Retain bridge-requests.jsonl and final disk caches; check-link-previews-evidence.py validates surviving proof after cleanup.
 
 ## Gotchas

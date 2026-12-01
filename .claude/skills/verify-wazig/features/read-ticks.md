@@ -4,7 +4,7 @@
 
 - Every own message in a chat shows WhatsApp ticks at the bottom-right inside its bubble, in the bubble's bottom padding so the row keeps the same height whatever the status is.
 - One grey tick means sent to the server, two grey ticks mean delivered, two blue ticks mean read. Grey is the muted hint ink (`theme.current.on_surface_variant`); read is the design kit's blue (`design.provider_colors.telegram`, `#2AABEE`). Pending and failed sends keep their own state and show no ticks.
-- Per-message status comes from the recipient counts the hub already returns: `DeliveredTo` and `ReadBy` (`status` in `src/read_receipt.zig`). One-to-one WhatsApp, Signal and Telegram chats read the counts directly. WhatsApp groups only turn blue once every recipient the message reached has also read it, because the hub gives counts and not the group's member total.
+- Per-message status comes from the recipient counts the hub already returns: `DeliveredTo` and `ReadBy` (`status` in `src/read_receipt.zig`). One-to-one WhatsApp chats read both counts directly; Signal and Telegram chats read only `ReadBy` because `delivered_to` is parsed for WhatsApp alone (`src/main.zig:9582`), while a WhatsApp group only turns blue once every recipient the message reached has also read it, because the hub gives counts and not the group's member total (`src/read_receipt.zig:28`).
 - Slack and Telegram channels show nothing. Groups on Signal show nothing.
 - Ticks never change a row's height or the scroll position, so no reading hold is needed when a receipt arrives (`src/message_anchor.zig` is gone).
 

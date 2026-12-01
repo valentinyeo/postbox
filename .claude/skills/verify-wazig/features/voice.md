@@ -6,7 +6,7 @@
 - `voice-transcript-cache`: cached transcripts beside the downloaded files show in their bubbles, cut to the first part with Show more.
 - `voice-scroll`: mouse-wheel scrolling up and down keeps every bubble, player and time stamp inside its own bubble.
 - `voice-expand`: Show more expands one long transcript; scrolling again keeps the layout clean.
-- `voice-bar`: with a note paused in the voice chat, the row keeps its last message; in the other chat the bar offers a 1x, 1.5x and 2x speed control, pause and resume, and the row still keeps its last message.
+- `voice-bar`: with a note paused in the voice chat, the row keeps the last message that carries text, so the older text note stays in the preview while the newest voice note does not replace it; in the other chat the bar offers a 1x, 1.5x and 2x speed control, pause and resume, and the row still keeps that text preview.
 - `voice-partial-repaint`: repainting only the voice bubbles, as the playback timer does, draws exactly what a full repaint draws.
 - `voice-copy-transcript`: the palette command Copy transcript copies the selected voice note words.
 

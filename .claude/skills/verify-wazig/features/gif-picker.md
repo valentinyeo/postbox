@@ -26,5 +26,5 @@
 ## Gotchas
 
 - This journey proves the picker against a look-alike service. The real GIPHY service stays unverified until a real key exists.
-- A failed GIF send rides the existing outbox retry and is not exercised for GIFs here. Switching chats while a download runs is covered by unit tests in src/giphy_catalogue.zig, not by this journey.
+- A failed GIF send rides the existing outbox retry and is not exercised for GIFs here. Switching chats while a download runs is not driven and has no unit test: the guard lives in the app's download completion path (`src/main.zig:13954-13957`), while `src/giphy_catalogue.zig` tests search results, selection and target changes only.
 - Keyboard focus decides whether Escape, Enter and arrows reach the picker; the journey fails with the state it saw rather than retrying keys blindly.

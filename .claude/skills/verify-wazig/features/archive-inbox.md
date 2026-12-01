@@ -7,7 +7,7 @@
 - Ten independent Ctrl+A presses select all 264 visible chats, including rows beyond the old 256-row snapshot.
 - Ctrl+E sends one WhatsApp batch request, completes every selected provider path and reports total and per-chat elapsed milliseconds.
 - Ctrl+E writes an ordinary archive in every channel: Slack, Telegram and Signal store lines carry keep=0 and an archive time, and every archived row reads Archived, never Kept archived (IGSH-828).
-- One failed batch item does not discard later successes or erase saved archive intent; the native archive harness covers mixed results.
+- One failed batch item does not discard later successes or erase saved archive intent. The fake bridge proves the server half (`test_batch_archive_reports_failure_and_still_updates_later_chat` in `tools/test_fake_wa_bridge.py:94`); the native archive harness stubs the batch dispatch, so the client's mixed-result loop in `src/main.zig:24921` has no automated test.
 
 ## How to get to it (user POV)
 
@@ -35,5 +35,5 @@ Refresh, open Archive, require all 264 sidebar and control rows archived with la
 - The old client discards plain WhatsApp intent, treats keep=0 as unarchived and truncates selection at 256. It cannot satisfy all 264 archived rows after acknowledgement and refresh.
 - Single-chat selections retain `/v1/wazig/archive` (or `/v1/archive` on the direct bridge); multi-chat selections use the batch route, including a mixed selection with only one remote chat. Slack remains local because the production hub rejects Slack archive; Telegram and Signal remain local too.
 - The fixture has 261 WhatsApp chats and three local-only chats. All WhatsApp chats use one acknowledged batch; only the other three remain in local state. The fixed 264-chat workload survives refresh and restart.
-- `TestArchiveBatchIndependentResults` and `TestArchiveBatchForwardedOnce` cover server-side partial failure and one bridge forward; the client archive harness covers independent acknowledgements. None of these synthetic results prove live delivery.
+- `test_batch_archive_reports_failure_and_still_updates_later_chat` (`tools/test_fake_wa_bridge.py:94`) covers server-side partial failure and a later success. No test covers a single bridge forward, and no test feeds per-chat results to the client. None of these synthetic results prove live delivery.
 - Existing condition-based harness synchronization is reused. No fixed waits, settings, timeouts or caps are added. Windows execution, screenshot inspection and old-code failure output remain GitHub-only.
