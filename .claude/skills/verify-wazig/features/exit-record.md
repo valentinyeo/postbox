@@ -16,7 +16,7 @@ Nothing appears in the window. After Postbox closes, look in `%LOCALAPPDATA%\Mes
 
 Dispatch `feature=exit-record`; changes under `src/exit_record.zig` and its journey also select it on pull requests. The journey runs the offline fixture with two cached chats, asserts `last-exit.txt` does not exist while the window is up, then asks the window to close from outside the process with `CloseMainWindow()`. That is the same `WM_CLOSE` an external script or a person's X produces, and it is not the app's own quit command.
 
-After the process exits, the journey requires one close-request line, one clean-exit line after it and a `last-exit.txt` matching `at=<seconds> version=<version> reason=wm_close uptime=<seconds> code=0`. It then starts the same executable again on the same scratch profile, waits for the main window, requires `startup: previous exit reason=wm_close` to be logged after the clean exit, requires the record to be gone, and requires both cached chats back.
+After the process exits, the journey takes the last close-request line and the last clean-exit line in the log, requires the exit line to come after the close line, and requires a `last-exit.txt` matching `at=<seconds> version=<version> reason=wm_close uptime=<seconds> code=0`. It then starts the same executable again on the same scratch profile, waits for the main window, requires `startup: previous exit reason=wm_close` to be logged after the clean exit, requires the record to be gone, and requires both cached chats back.
 
 `exit-record.json` keeps the old and new process ids, both log lines, the record text, the startup line, whether the record was consumed and the restored chat count. A full screenshot of the restarted window is saved as `exit-record.png`.
 

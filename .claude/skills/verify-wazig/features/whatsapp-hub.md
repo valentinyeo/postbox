@@ -8,7 +8,7 @@ Use the production hub backend against a synthetic authenticated bridge on the G
 - `chat-switch`: opening timestamped, uncached Beta clears Alpha immediately, before delayed Beta history arrives.
 - `hub-live-replay`: a new SSE message appears and reconnects carry Last-Event-ID.
 - `hub-send-dedupe`: a lost response retries the persisted outbox client_id with one accepted send.
-- `hub-read-archive`: viewing marks read; a palette archive removes the row and posts `/v1/archive` once, acknowledged, in both the hub and the direct-bridge run.
+- `hub-read-archive`: viewing marks read; a palette archive removes the row and posts `/v1/archive`, acknowledged. The hub run requires exactly one archive POST; the direct-bridge run only requires at least one, so a duplicate POST is not caught there.
 - `hub-media`: automatic media fetch receives 202, polls, and caches the exact ready bytes.
 - `hub-outbox-adoption`: startup adopts a queued foreign-backend send, strips the legacy namespace, preserves the reply and removes its old journal line.
 - `hub-secret`: the fake key is stored as DPAPI binary; the backend log contains no key or URL.
