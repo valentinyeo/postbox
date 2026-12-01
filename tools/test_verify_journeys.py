@@ -1222,5 +1222,18 @@ class AppearanceVersionTests(unittest.TestCase):
             self.assertNotEqual(self.run_oracle(folder).returncode, 0)
 
 
+class CleanupReuseTests(unittest.TestCase):
+    def test_cleanup_script_tolerates_a_second_pass_and_a_reused_bridge_pid(self):
+        script = (Path(__file__).resolve().parents[1] / 'tools/verify-wazig/cleanup.ps1').read_text()
+        self.assertIn("'^CLEANUP PASSED:'", script)
+        self.assertIn('CLEANUP ALREADY PASSED', script)
+        self.assertIn("$done = Join-Path $Evidence 'cleanup.txt'", script)
+        self.assertIn("Set-Content (Join-Path $session.evidence 'bridge-pid-reused.json')", script)
+        self.assertNotIn("'Fake bridge PID was reused'", script)
+        self.assertNotIn("'Fake bridge PID reused'", script)
+        self.assertLess(script.index('if ($owned) {'), script.index('foreach ($assertion in $assertions)'))
+        self.assertEqual(script.count('foreach ($assertion in $assertions)'), 1)
+
+
 if __name__ == '__main__':
     unittest.main()
