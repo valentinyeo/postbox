@@ -22,7 +22,7 @@
 
 ## Gotchas
 
-- This journey must fail on the baseline that leaves shortcodes unresolved; CI on the journey-only baseline and on the implementation is required before runtime acceptance.
+- This journey must fail on a build that leaves shortcodes unresolved, and the failure text names the shortcode. No workflow builds that baseline for this journey, so the check is a manual dispatch on such a build alongside the ordinary run.
 - Local Python fixture/validator checks do not prove Windows rendering. Inspect the actual Actions screenshots; never claim a local build or runtime pass.
 - The private hub must add emoji.list proxying and attachment-aware media resolution. The client never logs in to Slack or fetches custom image URLs directly.
 - Source: src/slack_emoji.zig, src/slack_emoji.tsv, src/hub.zig and src/main.zig. The app reuses its existing WIC animation and image viewer code.

@@ -31,7 +31,7 @@
 ## Gotchas
 
 - In the companion hub, `messageRows` uses `slackTeam.userName` for both the sender and `mentionNames`. That IGSH-687 lookup checks the paginated member map, then the in-memory names cache, then cached `users.info`, including guests and Slack Connect members. Unknown mentions stay markup for the client label/`@someone` fallback.
-- In the client, unified hub history, quotes and thread pages use `hub.SlackUserNames` over normalized `SenderJID`/`SenderName` rows. Direct Slack history uses `slackUserLookup` over the installation's member cache. Both feed `setSlackMessageText` and `slack.convertMrkdwnLinks`.
+- In the client, unified hub history, quotes and thread pages use `hub.SlackUserNames`, which asks the direct Slack installation lookup first and then falls back to normalized `SenderJID`/`SenderName` rows. Direct Slack history uses `slackUserLookup` over the installation's member cache. Both feed `setSlackMessageText` and `slack.convertMrkdwnLinks`.
 - This journey fails without the hub-name adapter because its known and external raw mentions become `@someone`; it fails before the neutral fallback because the unknown id leaks. GitHub Actions must establish the runtime result.
 - The member and info maps are synthetic hub outputs, not an execution of the companion Go hub's Slack API resolver. Its `TestSlackMentionNames` covers a guest absent from both member pages, a mention-only guest, and cached `users.info` reuse. No companion files are changed here.
 - Read-only state and UI Automation supplement screenshots; inspect them before claiming visible behavior. This is loopback coverage, not proof of live Slack or the deployed hub.

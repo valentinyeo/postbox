@@ -4,7 +4,7 @@
 
 - Slack chats use Slack reply style by default: replies fold under their parent with one replies line and last reply time, whatever the account threads setting says.
 - WhatsApp chats keep WhatsApp style unless that chat saves a per-chat Replies choice of its own.
-- Enter on a selected parent opens the parent and all replies in a native side panel; Enter sends with the parent thread ID, Escape closes.
+- Enter on a selected parent with an empty message box opens the parent and all replies in a native side panel; Enter sends with the parent thread ID, Escape closes. With draft text in the box, Enter sends instead of opening the panel.
 - A Slack chat with its own saved Replies choice follows it: WhatsApp style shows the thread replies inline with a quote of the parent, Slack style folds them under N replies again.
 - The account-scoped palette toggle applies its choice to every Slack chat in that account at the moment it is pressed. Chats without a saved choice always open in Slack style, so a Slack chat added after the toggle still folds. The palette labels show the current style for the chat.
 

@@ -18,5 +18,5 @@ Run `feature=archived-search` through `tools/verify-wazig/run.ps1` on hosted Win
 ## Gotchas
 
 - The restart reuses the same profile through `WAZIG_VERIFY_RESTART`.
-- The old code scanned for archived chats about 20 seconds after start, so a first search inside that window found nothing.
+- The old code scanned for archived chats about 20 seconds after start, so a first search inside that window found nothing. No workflow builds that old tree for this journey, so the comparison is a reading of history rather than a red control.
 - Test data only. No real contact names or message text.

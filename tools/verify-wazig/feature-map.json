@@ -846,6 +846,12 @@
       "proof": "exit-record",
       "status": "covered",
       "why": ""
+    },
+    {
+      "feature": "reaction_quick_row",
+      "source": "tools/verify-wazig/reactions.ps1:Invoke-PickerPlacement",
+      "proof": "reactions",
+      "status": "covered"
     }
   ]
 }

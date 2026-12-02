@@ -2,9 +2,9 @@
 
 ## Sub-features
 
-- `ctrl-badges-show`: while Ctrl is held, the first nine chat rows show a round number badge 1 to 9 next to the avatar.
+- `ctrl-badges-show`: while Ctrl is held, the first nine chat rows show a round number badge 1 to 9 over the avatar's top-left corner.
 - `ctrl-badges-jump`: Ctrl plus a number opens that row, and the badges stay while Ctrl is still held.
-- `ctrl-badges-hide`: releasing Ctrl, or losing the window, removes every badge.
+- `ctrl-badges-hide`: releasing Ctrl, or losing the window, removes every badge. This journey drives the release and never takes the window away.
 
 ## How to get to it (user POV)
 

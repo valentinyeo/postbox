@@ -2,8 +2,8 @@
 
 ## Sub-features
 
-- `palette-archived-all`: from the combined inbox, Ctrl+K finds archived WhatsApp, Telegram and Slack chats by full name.
-- `palette-archived-views`: the same three archived names, plus every inbox chat, are found from every account view.
+- `palette-archived-all`: from the combined inbox, Ctrl+K finds archived WhatsApp, Telegram, Slack and Signal chats by full name.
+- `palette-archived-views`: the same four archived names, plus every inbox chat, are found from every account view.
 - `palette-archived-open`: Enter on an archived result selects that chat, loads its history and never unarchives it.
 - `palette-archived-mark`: archived results keep the existing `  ·  Archived` label suffix.
 

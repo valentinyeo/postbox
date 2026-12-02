@@ -6,14 +6,14 @@ Find commands without a toolbar and open the keyboard-shortcuts overlay through 
 
 - `palette-search-entry`: Ctrl+F and slash type into entity search in the same palette; edit 1008 stays absent. `search-shortcuts.json` records both focus and ordered native results.
 - `palette-open`: open the command palette.
-- `palette-filter`: fuzzy-filter registered command labels and chat names.
+- `palette-filter`: fuzzy-filter registered command labels, and contiguous case-insensitive substring match on chat names.
 - `palette-activate`: Enter activates the selected item; Escape cancels.
 - `palette-no-status`: the removed WhatsApp Status command and sidebar entry stay absent.
 - `palette-help`: discover keyboard shortcuts in the help overlay.
 
 ## How to get to it (user POV)
 
-- Ctrl+K opens the default fuzzy palette; type a command label. Its command scores and within-group order are unchanged; nonempty queries group chats first so commands cannot bury them. Ctrl+F or slash opens the same palette in exact entity-search mode using the former bar's filters and ranking.
+- Ctrl+K opens the default fuzzy palette; type a command label. Its command scores and within-group order are unchanged; nonempty queries group chats first so commands cannot bury them. Ctrl+F or slash opens the same palette in chat-search mode, keeping the former bar's filters and its substring-plus-rank ordering.
 - Up/Down changes the selection; Enter runs it; Escape closes the palette.
 - Choose `Keyboard shortcuts` in the palette, or press F1 directly to open the same overlay.
 
@@ -33,6 +33,6 @@ Preconditions: doctor passes, no overlay open and no search query.
 - Keep keyboard focus in the palette; reactivating the main window between keystrokes can lose popup focus.
 - The help popup has no title; its stable selector is its class and owned process, not a fabricated window name.
 - Source: `buildPaletteItems` registers commands without Status, `paletteFilter` filters real list rows, the palette window creates edit `1064` (`id_palette_edit`) and list `1072` (`id_palette_list`), and `openShortcutHelp` opens owned shortcut help. `src/shortcuts.zig:groups` lists app shortcuts.
-- On a unified hub the palette also lists archived chats and chats of other views, matched by name and scored like commands; archived rows end in `  ·  Archived` and Enter opens them without unarchiving. The `palette-archived` journey drives this; see [palette-archived](palette-archived.md).
+- On a unified hub the palette also lists archived chats and chats of other views, matched by name and ranked by the chat-search quality score; archived rows end in `  ·  Archived` and Enter opens them without unarchiving. The `palette-archived` journey drives this; see [palette-archived](palette-archived.md).
 
 The `quiet-status` journey requires Ctrl+K → version to contain exactly `You are on v<running version> - this is the newest version`, with no replacement sidebar status. It also exercises real hub sync failure delivery through the existing sidebar update-card error surface.

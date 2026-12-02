@@ -2,7 +2,7 @@
 
 ## Sub-features
 
-- `local-archive`: Ctrl+E writes an ordinary archive. Channels, groups, and DMs stay open in Slack. The label is `Archived`, never `Kept archived`.
+- `local-archive`: Ctrl+E writes an ordinary archive and the row label is `Archived`. Ctrl+Shift+E is the separate keep action and labels the row `Kept archived`, which this journey does not drive. Channels, groups, and DMs stay open in Slack.
 - `incoming-return`: a newer message restores inbox presence automatically. Archive becomes empty.
 - `restart`: rearchiving survives the isolated profile restart. Provider, account, and chat identity remain unchanged.
 - `unarchive`: Ctrl+E in Archive restores inbox presence. Archive stays empty.

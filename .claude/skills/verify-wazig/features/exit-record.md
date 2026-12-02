@@ -5,7 +5,7 @@
 - A close request reaching the main window writes one launch-log line: `shutdown: close requested uptime=<seconds>`.
 - The end of the window teardown writes `shutdown: clean exit code=0 reason=wm_close uptime=<seconds>`.
 - The same teardown writes `%LOCALAPPDATA%\Messages\last-exit.txt`: the exit time in Unix seconds, the version, the reason (`wm_close` or `update`), the uptime and the exit code.
-- An updater relaunch writes the same record with `reason=update`.
+- `reason=update`: an updater relaunch writes the same record with `reason=update`. This journey closes the window from outside the process and only sees `reason=wm_close`, so the updater reason stays source-only here.
 - The next start logs `startup: previous exit reason=<reason> at=<seconds> version=<version> uptime=<seconds> code=<code>` and deletes the record, so a start that finds nothing logs `startup: previous exit left no record`.
 
 ## How to get to it (user POV)
@@ -18,7 +18,7 @@ Dispatch `feature=exit-record`; changes under `src/exit_record.zig` and its jour
 
 After the process exits, the journey takes the last close-request line and the last clean-exit line in the log, requires the exit line to come after the close line, and requires a `last-exit.txt` matching `at=<seconds> version=<version> reason=wm_close uptime=<seconds> code=0`. It then starts the same executable again on the same scratch profile, waits for the main window, requires `startup: previous exit reason=wm_close` to be logged after the clean exit, requires the record to be gone, and requires both cached chats back.
 
-`exit-record.json` keeps the old and new process ids, both log lines, the record text, the startup line, whether the record was consumed and the restored chat count. A full screenshot of the restarted window is saved as `exit-record.png`.
+`exit-record.json` keeps the old and new process ids, both log lines, the record text, the startup line, whether the record was consumed and the restored chat count. A desktop capture of the restarted state is saved as `exit-record.png`, with its owned-window tree in `exit-record.uia.txt` and its state in `exit-record.state.json`.
 
 ## Gotchas
 
