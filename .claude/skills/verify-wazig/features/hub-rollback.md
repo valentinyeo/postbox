@@ -2,7 +2,7 @@
 
 ## Sub-features
 
-- Complete migration, historical loader and shared-profile exclusion.
+- Complete migration, historical loader and shared-profile exclusion. Starting the pinned old build beside the running new window shows the native `Postbox is already running. Close that window before starting another instance.` dialog, and its OK exits without a mutating request while the profile files stay byte-equal.
 - Historical offline cache cleanup with disposable Windows user.
 
 ## How to get to it (user POV)

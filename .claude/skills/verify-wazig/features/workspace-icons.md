@@ -10,7 +10,7 @@
 
 ## How to get to it (user POV)
 
-- Open Messages with the unified hub configured and choose All networks with Alt+1.
+- Open Messages with the unified hub configured and choose Show combined inbox with Alt+1.
 - Look at the small badge at the bottom right of each contact avatar. Slack uses the team image returned by authenticated GET `/v1/wazig/workspace-icon/<team>`; a 404 means no workspace icon.
 - No toolbar, extra command, click-to-load step, font change or contact-avatar change is introduced.
 

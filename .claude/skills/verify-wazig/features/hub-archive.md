@@ -7,8 +7,8 @@ Run `feature=hub-archive` on GitHub Windows Actions. The journey drives the real
 - Ctrl+E archives and unarchives through WhatsApp, including bulk selections.
 - Phone unarchive changes the provider row; Postbox follows it.
 - Incoming messages return when WhatsApp returns them. No Postbox return write.
-- Ctrl+Shift+E remains local: kept chats stay hidden even when WhatsApp returns them.
-- Existing ordinary local entries migrate through acknowledged archive writes. Failed writes retain durable entries. An acknowledged entry stays in the file with the provider mark. Successful migration does not repeat after restart.
+- Ctrl+Shift+E remains local: kept chats stay hidden even when WhatsApp returns them. This journey seeds the kept marker instead of pressing the shortcut; `archive-return`, `send-once` and `reply-unarchive` drive the key.
+- Existing ordinary local entries migrate through acknowledged archive writes. An acknowledged entry stays in the file with the provider mark. Successful migration does not repeat after restart. Failed writes retain durable entries, which `hub-migration-crash` proves.
 - Telegram archives remain local through bulk selection and restart. Slack and Signal retain their existing local archive tests.
 - Legacy keep migration retains the original file and hub-scoped marker.
 
@@ -18,7 +18,7 @@ Ctrl+E archives in WhatsApp. Ctrl+K, Show archived chats opens Archive. Ctrl+Shi
 
 ## Driving it with PowerShell UI Automation
 
-`check-hub-archive-evidence.py` checks requests, provider rows, desktop lists, screenshots, migration state and isolation. CI first builds original main and requires the same journey to fail because WhatsApp never acknowledges an archive. Candidate evidence then proves all four requested behaviors and migration.
+`check-hub-archive-evidence.py` checks requests, provider rows, desktop lists, screenshots, migration state and isolation. A newer message in an archived chat must raise a real Windows notification, so `notifications.json` records the two accepted notifications and CI keeps a red control that requires the original source to miss them. CI first builds original main and requires the same journey to fail because WhatsApp never acknowledges an archive. Candidate evidence then proves all four requested behaviors, the notification and migration.
 
 ## Gotchas
 

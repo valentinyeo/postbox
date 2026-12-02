@@ -4,7 +4,7 @@
 
 - `account-views`: each account or workspace has one view, labelled WhatsApp <account>, or Slack <workspace name> for Slack (hub name or locally saved workspace name for direct sign-ins; Slack <team id> when unknown).
 - `view-keys`: Alt+2..9 selects the saved account position, even when that account has zero visible chats; Alt+1 or Alt+I opens the combined inbox.
-- `view-title`: the native window title is <view label> - Postbox v<version>, using the exact Show palette label; the combined view uses Combined inbox - Postbox v<version>.
+- `view-title`: the native window title is <view label> - Postbox v<version>, using the exact Show palette label; the combined view uses Combined inbox - Postbox v<version>. Marked messages append ` · <n> messages marked` and a pending transcript-copy notice appends its own ` · <notice>`.
 - `view-scope`: search, Ctrl+Shift+Home, next/previous chat and sending stay in the account view. Routing identity includes provider, cache account and the full prefixed id; a separate view account controls membership.
 - `view-order`: Ctrl+K → Sort views uses the existing palette list. Ctrl+Up/Down saves a move immediately, Enter switches to that view and Escape closes.
 - `combined-inbox`: all account chats appear newest activity first, retaining existing app badges and hover tooltips with app/account labels.

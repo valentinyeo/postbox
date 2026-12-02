@@ -128,7 +128,7 @@ def measure_design(image, layout, messages):
         return mean(pixels(image, [mid - 2, cy + at, mid + 2, cy + at + 2]))
     return dict(sidebar=sidebar, chat=chat, divider=divider, sidebar_width=edge-x,
                 expected_sidebar_width=px(300), text=text, bubble_width=br-left,
-                bubble_limit=px(660), bubble_top=sample(top+px(8)), bubble_bottom=sample(bb-px(8)))
+                bubble_limit=px(552), bubble_top=sample(top+px(8)), bubble_bottom=sample(bb-px(8)))
 
 
 def validate_design(metrics):

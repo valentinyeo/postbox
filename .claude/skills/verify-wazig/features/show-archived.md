@@ -5,7 +5,7 @@
 - Independent Show archived switches for all accounts and the combined inbox.
 - Archived rows remain marked; Ctrl+E toggles archive without removing mixed rows.
 - Ctrl+K → archive finds the per-view switch with its current On/Off state; the former sidebar button, tooltip and click target are absent. Alt+A remains a keyboard shortcut.
-- Archived rows use theme-derived dimming in the sidebar, combined inbox and search, returning to full strength on hover or selection.
+- Archived rows use theme-derived dimming in the sidebar, combined inbox and search, returning to full strength on hover or selection. Palette result rows stay dim even when selected, so a Ctrl+F search result keeps the dimmed ink.
 - Same-profile restart restores inbox and account preferences; archived-only stays separate.
 - With Show archived off in hub mode, the sidebar and the read-only chat scans ask the hub for both lists and hide a row only when its local archive entry keeps it archived (IGSH-763).
 
@@ -15,7 +15,7 @@ Alt+I opens the combined inbox; Alt+2..9 opens an account. Alt+A toggles Show ar
 
 ## Driving it with PowerShell UI Automation
 
-Run `feature=show-archived` on GitHub Windows Actions; the registry adds it to the PR workflow matrix. `ShowArchivedHandler` seeds two WhatsApp accounts, Slack, Telegram and Signal. Each has normal read/unread and archived read/unread rows. Probe requests (limit=20) supply synthetic unread timestamps; normal history is empty so automatic reading does not consume the unread filter fixture while navigating.
+Run `feature=show-archived` on GitHub Windows Actions; `pr-journeys.json` maps its journey script and validator, so only PRs touching those files pick it up. `ShowArchivedHandler` seeds two WhatsApp accounts, Slack, Telegram and Signal. Each has normal read/unread and archived read/unread rows. Probe requests (limit=20) supply synthetic unread timestamps; normal history is empty so automatic reading does not consume the unread filter fixture while navigating.
 
 `show-archived.ps1` drives Alt+I, the unread command and Alt+A, records inbox-off and inbox-on, then requires UIA button 1146 and its drawn label to be absent (id 1146 is now the Slack thread "Also send" checkbox, created only inside a Slack thread, so the check holds while none is open), clicks its former centre with real mouse input, and observes unchanged state for a second. Each account is off independently before being enabled. All five accounts exercise Ctrl+E archive/unarchive on the normal read row, retaining counts, selection and archive labels. Account one remains enabled while all others are disabled. The journey checks the archived-only command, quits by keyboard and relaunches the exact same isolated profile. restart-inbox, restart-one and restart-two prove independent saved values. Screenshots, UIA, status and visible chat snapshots accompany every phase. The strict evidence checker is dispatched by check-evidence.py through journeys.json and has Python positive and mutation controls.
 

@@ -3,7 +3,7 @@
 ## Sub-features
 
 - `startup-fallback`: saved Signal or Telegram with no hub chats falls back to the combined inbox after the first successful chat response. Linking belongs to the triage CLI on the hub, never an in-app login, QR or password screen.
-- `every-view-escape-alt`: empty providers use the ordinary chat list and keyboard path. Esc clears search, then leaves an empty account view. Alt+2..9 selects saved positions; Alt+1, Alt+I and G then I reach the combined inbox.
+- `every-view-escape-alt`: empty providers use the ordinary chat list and keyboard path. Esc clears search, then leaves an empty account view. Alt+2..9 selects saved positions for the first eight account views and the fixture only has six; Alt+1, Alt+I and G then I reach the combined inbox.
 - `retained-evidence`: save a screenshot, UI Automation tree and control state/chats for every registered view, plus the full source-to-target shortcut matrix.
 - `ctrl-number-jump`: Ctrl+1 to Ctrl+9 open the first to ninth chat at the top of the list without touching the saved view. ctrl-chat-jump.json and the ctrl-number-jump capture prove it.
 
@@ -16,8 +16,8 @@
 ## Driving it with PowerShell UI Automation
 
 - Run feature=notrap on GitHub Actions only. run.ps1 starts fake-hub.py --notrap: two WhatsApp accounts and two Slack workspaces, two chats each; Signal and Telegram have no rows.
-- Before launch, seed the isolated registry with InboxView=4 and AccountView=signal, retaining startup-seed.json. The same-profile fixture opt-in permits this preseeded subtree; production preferences remain absent.
-- Start Postbox and require eight chats, a combined current_view, and neither Signal nor Telegram as the active provider. Retain startup.png with state/chats. Old code retains the empty Signal view and fails the startup chat-count wait rather than passing this journey.
+- Before launch, seed the isolated registry with InboxView=4 and AccountView=signal, retaining startup-seed.json. The `WAZIG_VERIFY_RESTART` opt-in permits this preseeded subtree; production preferences remain absent.
+- Start Postbox and require eight chats, a combined current_view, and neither Signal nor Telegram as the active provider. Retain startup.png with state/chats. The journey never runs an old binary: `run.ps1` builds a historical tree only for `hub-rollback` and `appearance`, so the startup fallback is proven on this build alone.
 - Read every position in view_order, including both empty providers. Select it through Alt+number, assert the exact provider/account/label and chat count, then save view-N.png and its control/UI Automation artifacts.
 - From every view, focus search, type no-trap-search and press Esc to clear it. Press Esc again, require a responsive status and populated view, and prove Alt+2 reaches position one. Retain esc-N.state.json and escape-to-first-N.state.json.
 - For every source view, return to that source before pressing each assigned Alt+number and assert the exact target current_view. Also test Alt+1, Alt+I and G then I from every source. Retain all transitions in transitions.json; the checker requires the complete Cartesian matrix, not just one navigation cycle.

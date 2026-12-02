@@ -18,7 +18,7 @@ The `workspace-icons` journey verifies rounded Slack workspace icon badges, the 
 
 ## Thirty-day source sweep
 
-Window: 2026-10-31 through 2026-11-30, ending at `15b7f4d`. These are source dispositions, not live-pass results.
+Window: 2026-10-31 through 2026-11-30, ending at `15b7f4d`. This pass re-read the same window through 2026-12-02 ending at `5588a4d` and added the rows at the end of the table. These are source dispositions, not live-pass results.
 
 | Recent change | Source | Journey or missing prerequisite |
 |---|---|---|
@@ -44,9 +44,19 @@ Window: 2026-10-31 through 2026-11-30, ending at `15b7f4d`. These are source dis
 | `500ddc4`, `460e2a0`: archive return and retained intent | `src/main.zig`, `src/archive_rules.zig:archiveState` | `archive-return`, `slack-archive`, `hub-archive` and `archive-inbox` retain their separate provider/local contracts. |
 | `b11fd97`, `521b4ab`, `727d046`: composer reveal, keyboard reply and chat-number keys | `src/main.zig:composeRevealTop`, `src/main.zig:startReply`, `src/shortcuts.zig` | `drafts`, `reply`, `ctrl-badges` and `notrap`; keyboard reply now checks the exact focused-message first line rather than nonempty text. |
 | `e4faa39`, `f1c00f9`, `4f396eb`: own messages carry WhatsApp ticks and a receipt no longer moves the chat | `src/main.zig:drawReadTicks`, `src/read_receipt.zig:status`, `src/message_layout.zig` | `read-ticks` requires the blue mark on an older read message while the newest stays delivered, the second grey tick on delivered, no ticks on Slack or a Signal group, and a scrolled-up hold chat whose top message moves at most two pixels when the receipt arrives. |
+| `b657ed8`, `36122c5`: an expired media link is not retried, so its not-available note lands at once | `src/media_drain.zig:finish`, `src/main.zig:noteMediaFailureStatus` | `media-speed` asserts one 410 request and the note within 15 s. The 30 second refresh that `b657ed8` added left the row spinning for 28.83 s on the default-branch nightly; `36122c5` made the first 410 final, and the journey is green on the default branch again in the 2026-11-26 nightly. |
+| `3c29035`, `f2420ac`: gone media is unavailable at once and server errors back off from 5 s | `src/media_drain.zig:finish`, `src/main.zig:markMediaUnavailable` | `media-speed` requires ten items within 15 s, one 502-then-200 retry and a single 410 for the gone file. |
+| `1a26b07`, `b2abab4`: a sent message shows once while the hub confirms it | `src/main.zig:appendWhatsAppPending`, `src/main.zig:finishUnifiedSend` | `send-once` counts bubbles by text in a normal and a kept chat and requires an empty outbox. |
+| `febf904`: the newest own message stays delivered while an older one shows blue | `src/read_receipt.zig:status`, `src/main.zig:drawReadTicks` | `read-ticks` keeps that exact case plus the held-scroll check. |
+| `0d23df1`: holding Ctrl numbers the top nine chat rows | `src/main.zig:setCtrlBadges` | `ctrl-badges` requires six numbered badges, Ctrl+3 and their removal on release. |
+| `e06be2d`, `7b593ed`: thread broadcast and the thread panel | `src/main.zig:toggleSlackThreads`, `src/slack.zig:repliesFold` | `slack-thread-broadcast` requires the box label and the broadcast flag; `slack-threads` the folding and the saved style. |
 | `d8f8d79`: the update check reads a published release file instead of the GitHub API | `src/update.zig:update_file_path`, `src/main.zig:checkForUpdate` | Unreachable in the desktop fixture, which suppresses update offers. `postbox-upgrade.yml` drives `tools/verify-wazig/fake-github-updates.py`; no registered journey covers the update card. |
 | `5df4dac`: a brief reconnect keeps the sync line it already shows | `src/sync_line.zig:step`, `src/main.zig:invalidateSyncLine` | `hub-wake-refresh` reads the label through a real dropped stream and requires the three retry waits; the reconnect window and the reduced repaint rectangle are not measured by a journey. |
-| `b657ed8`, `36122c5`: an expired media link is not retried, so its not-available note lands at once | `src/media_drain.zig:finish`, `src/main.zig:noteMediaFailureStatus` | `media-speed` asserts one 410 request and the note within 15 s. The 30 second refresh that `b657ed8` added left the row spinning for 28.83 s on the default-branch nightly; `36122c5` made the first 410 final, and the journey is green on the default branch again in the 2026-11-26 nightly. |
+| `e4faa39`, `f1c00f9`: WhatsApp ticks on own messages and no jump when a receipt lands | `src/main.zig:drawReadTicks`, `src/message_layout.zig` | `read-ticks` measures the tick bands and the two-pixel held-scroll bound. |
+| `696fdb4`, `9e9df30`: the hover react cell opens six quick emojis above the message and the full picker beside it | `src/main.zig:openQuickReactions` | `reactions` clicks the cell with real input and requires the popup position, the plus cell and the picker beside the bubble; the validator now re-reads `picker-anchor.json`. |
+| `b11fd97`, `79309e1`: a long pasted list keeps its first lines in view | `src/main.zig:composeRevealTop` | `drafts` pastes a numbered list and requires the first line visible, a stable height and under half the chat. |
+| `6f98d3c`: every update note line names its ticket and a real title | `src/update.zig` | Unreachable: the fixture suppresses update offers, and `src/update.zig` unit tests assert the note text. |
+| `2efdae5`, `cc45db5`: Send a GIF against a loopback GIPHY look-alike | `src/main.zig:openGifPicker`, `src/giphy_catalogue.zig` | `gif-picker` requires the missing-key notice, a search and download retry, the served original's hash and the captioned, replied send. |
 
 ## Recent changes coverage
 

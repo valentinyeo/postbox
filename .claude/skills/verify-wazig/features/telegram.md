@@ -5,7 +5,7 @@
 - `account-view`: one Telegram view participates in saved Alt-key order and the combined inbox. User, basic-group and channel handles remain opaque. The existing badge path paints a blue paper-plane mark; the saved flag identifies Saved Messages.
 - `hub-only-linking`: link once through the triage CLI on the hub. Postbox only lists existing hub chats; unlinked Telegram is an ordinary empty list with no QR or password input.
 - `actions`: history, text, files, replies, reactions, read receipts, automatic media downloads and live SSE use the unified routes. Telegram rate limited stays in failed message text without automatic resend. Ctrl+E archives and unarchives locally in Postbox, without a hub archive POST. Contact, group and bot avatars use the existing authenticated hub avatar worker and chat-list photo rendering; absent photos keep the letter circle. The default-on `hub.igsh_696_telegram_avatars` switch applies only with the unified hub configured.
-- `hub-only-login`: when a hub is configured, no direct Telegram connect/logout/remove palette entries, TDLib initialization or phone, code or app-key screens are reachable.
+- `hub-only-login`: Postbox has no direct Telegram login path at all. The connect, logout and remove commands are unregistered, and no TDLib initialization or phone, code or app-key screen is reachable.
 
 ## How to get to it (user POV)
 

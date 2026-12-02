@@ -75,6 +75,12 @@ for phase, own in [('added', heart), ('removed', '')]:
     assert f'reactions chip-{phase} PASS' in (folder / 'hub-proof.log').read_text(encoding='utf-8-sig')
 assert {row['chat'] for row in bodies} == {'fixture-alpha', 'fixture-beta'}
 assert not any(row['wire_path'] in ('/v1/wazig/send', '/v1/wazig/archive') for row in requests)
+anchor = read('picker-anchor.json')
+assert anchor['dpi'] > 0 and anchor['quick']['bottom'] <= anchor['bubble']['top'] and anchor['quick']['bottom'] > anchor['bubble']['top'] - 80 * anchor['dpi'] // 96, anchor
+centre = (anchor['bubble']['left'] + anchor['bubble']['right']) / 2
+assert abs((anchor['quick']['left'] + anchor['quick']['right']) / 2 - centre) <= 140 * anchor['dpi'] // 96, anchor
+assert anchor['picker']['bottom'] <= anchor['bubble']['top'] + 8 * anchor['dpi'] // 96 or anchor['picker']['top'] >= anchor['bubble']['bottom'] - 8 * anchor['dpi'] // 96, anchor
+assert 'SendInput: left-click react smiley' in actions and 'SendInput: left-click plus' in actions
 final = read('side-effects.json')
 assert final['pending_sends'] == final['pending_archives'] == 0 and final['sync'] == 'stopped'
 assert final['production_preferences_absent'] and final['whatsapp_store_absent'] and final['telegram_store_absent']

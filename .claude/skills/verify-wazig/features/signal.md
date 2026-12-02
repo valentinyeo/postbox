@@ -9,7 +9,7 @@
 
 ## How to get to it (user POV)
 
-- Configure the unified hub, then choose Show Signal in Ctrl+K or its next assigned Alt+N (account position plus one) view position. No new menu or dedicated shortcut is added.
+- Configure the unified hub, then choose Show Signal in Ctrl+K or its assigned Alt+N (account position plus one) view position. The hint shows a key only for the first eight account views. No new menu or dedicated shortcut is added.
 - Link Signal through the triage CLI on the hub before opening its chats. Esc leaves an empty view; Alt+number and Alt+I work normally. A saved empty Signal view falls back to the combined inbox at startup.
 - Open a chat, compose and press Enter. Attach photo or file uses the existing file picker; select a message and use the existing reaction palette command.
 - A rejected send shows signal rate limited or signal captcha required in its failed bubble, not a hidden or silently retried send.

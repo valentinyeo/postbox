@@ -8,7 +8,7 @@
 
 ## How to get to it (user POV)
 
-The list occupies the entire left column below search unless the existing update card is offered. Ctrl+K, version shows `You are on v<version> - this is the newest version`; Enter only closes the palette. Sync failures persist in the existing sidebar update card without a modal dialog. The new-version update card is unchanged.
+The list occupies the entire left column, with no search row above it, unless the existing update card is offered. Ctrl+K, version shows `You are on v<version> - this is the newest version`; Enter only closes the palette. Sync failures persist in the existing sidebar update card without a modal dialog. The new-version update card is unchanged.
 
 ## Driving it with PowerShell UI Automation
 

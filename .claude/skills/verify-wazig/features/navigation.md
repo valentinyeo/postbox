@@ -31,4 +31,4 @@ Preconditions: doctor passes, two unfiltered chats, Alpha selected and composer 
 - Search changes list positions; reset it before positional navigation.
 - Up/Down in a non-empty composer edits text; with an empty composer and loaded messages it can move the message highlight.
 - The fixture has no messages, so it cannot prove selection/scrolling within a message history or mark-read transport.
-- Source: `selectChat` in `src/main.zig` applies bounded/wrapping chat selection; `handleKeyboard` handles Ctrl+1..9, Alt+1..9, edge and page keys. The Chats group in `src/shortcuts.zig` lists the discoverable chat keys.
+- Source: `selectChat` in `src/main.zig` applies bounded/wrapping chat selection; `handleKeyboard` handles Ctrl+1..9, Alt+1..9, edge and page keys. The Chats group in `src/shortcuts.zig` lists the discoverable chat keys, and the Messengers group lists Alt+1..9 for views.

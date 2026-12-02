@@ -17,5 +17,5 @@
 ## Gotchas
 
 - The crash point is fixed by the fixture switch. The pre-rename case is `hub-migration-before-rename`; other crash points, capacity and allocator failures remain untested.
-- This is not complete rollback proof.
-- Other crashes, capacity and allocator remain untested.
+- This is not complete rollback proof. `hub-rollback` covers the downgrade path.
+- Evidence a reviewer needs: `crash-boundary.private.json` and the `.pending` journal with its payload copy, `crash-recovery.snapshot.json`, `crash-idle.requests.json` for the 45 second silence and `crash-retry.marker.json` for the click.

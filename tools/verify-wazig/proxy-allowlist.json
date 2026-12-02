@@ -101,7 +101,7 @@
   },
   {
     "file": "slack-emoji.ps1",
-    "assertion": "$standard.reaction.Contains('🥲') -and $standard.reaction.Contains('🍵')",
+    "assertion": "$standard.reaction.Contains('\ud83e\udd72') -and $standard.reaction.Contains('\ud83c\udf75')",
     "reason": "The reaction field carries a set of two fixture reactions; each exact glyph must appear and the same journey compares the whole set."
   },
   {

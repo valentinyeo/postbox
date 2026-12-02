@@ -6,7 +6,7 @@
 - Close and Escape cancel without sending.
 - WhatsApp and Slack sends retain their reply target.
 - Multiline replies send intact and restore the one-line empty composer.
-- One grey quote line sits above replies.
+- One quote line sits above replies: the marker bar in the theme's primary colour and the original's first line in the muted hint ink.
 - Clicking that line finds and briefly highlights the original.
 - Palette commands switch between Slack-style threads and WhatsApp-style inline replies.
 
