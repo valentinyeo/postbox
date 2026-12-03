@@ -13,6 +13,7 @@ import subprocess
 import time
 import struct
 from http.server import ThreadingHTTPServer
+from socketserver import TCPServer
 from urllib.parse import parse_qs, parse_qsl, unquote, urlencode, urlsplit
 import zlib
 
@@ -2831,6 +2832,12 @@ def journey_parser():
     return parser, journeys
 
 
+class FixtureServer(ThreadingHTTPServer):
+    def server_bind(self):
+        TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address
+
+
 def main():
     if os.environ.get('GITHUB_ACTIONS') != 'true':
         raise SystemExit('Fake hub runs only on GitHub Actions')
@@ -2843,7 +2850,7 @@ def main():
         import runpy
         namespace = runpy.run_path(str(Path(__file__).with_name(config['file'])), init_globals=namespace)
     handler = namespace[config['class']]
-    server = ThreadingHTTPServer((loopback, 0), handler)
+    server = FixtureServer((loopback, 0), handler)
     server.daemon_threads = True
     server.state = bridge.State(args.log)
     if args.mode in ('search', 'voice', 'reply'):

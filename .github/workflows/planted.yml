@@ -5,6 +5,11 @@ on:
   schedule:
     - cron: "40 2 * * *"
   workflow_dispatch:
+    inputs:
+      feature:
+        description: Planted journey to drive, or all
+        type: string
+        default: all
 
 permissions:
   contents: read
@@ -27,12 +32,20 @@ jobs:
       - name: Plan planted journeys
         id: planted
         shell: python
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          FEATURE: ${{ inputs.feature || 'all' }}
         run: |
           import json
           import os
           from pathlib import Path
           patches = sorted(p.stem for p in Path('tools/verify-wazig/planted').glob('*.patch'))
           include = [{'feature': name.split('--')[0], 'patch': name} for name in patches]
+          feature = os.environ['FEATURE']
+          if os.environ['EVENT_NAME'] == 'workflow_dispatch' and feature != 'all':
+              include = [row for row in include if row['feature'] == feature]
+              if not include:
+                  raise SystemExit(f'Unknown planted journey: {feature}')
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               output.write('planted=' + json.dumps({'include': include}, separators=(',', ':')) + '\n')
   planted:
