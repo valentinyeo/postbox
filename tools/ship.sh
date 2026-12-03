@@ -47,9 +47,8 @@ card_files="$(git diff --name-only origin/main...HEAD)"
 CARD_TEXT="$3" CARD_FILES="$card_files" python3 -c 'import os, sys; sys.path.insert(0, "tools"); from update_cards import validate; validate("Card: " + os.environ["CARD_TEXT"], os.environ["CARD_FILES"].splitlines())'
 
 slug="$(git remote get-url origin | sed -E 's|^[a-z+]+://[^/]+/||; s|^[^/]+:||; s|\.git$||')"
-owner="${slug%%/*}"
 repo="${slug#*/}"
-if [[ "$slug" != */* || -z "$owner" || -z "$repo" || "$repo" == */* ]]; then
+if [[ "$slug" != */* || -z "$repo" || "$repo" == */* ]]; then
     echo 'ship: origin must be a GitHub repository written as <owner>/<repo>.' >&2
     exit 1
 fi
@@ -61,26 +60,32 @@ check_runs() {
         --jq '[(.check_runs | length), (.check_runs | map(select(.status != "completed")) | length), (.check_runs | map(select(.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out") | .name) | join(", "))] | @tsv'
 }
 
+sha="$(git rev-parse HEAD)"
 git push -u origin HEAD
-pr="$(gh api -X GET "repos/$slug/pulls?state=open&head=$owner:$branch" --jq '.[0].number // empty')"
-if [[ -z "$pr" ]]; then
-    body="$(git log --reverse --format='- %s' origin/main..HEAD)"
-    body+=$'\n\nCard: '"$3"$'\n\nProof: '"$4"
-    if [[ -n "${SHIP_EXTRA:-}" ]]; then
-        body+=$'\n\n'"$SHIP_EXTRA"
+body="$(git log --reverse --format='- %s' origin/main..HEAD)"
+body+=$'\n\nCard: '"$3"$'\n\nProof: '"$4"
+if [[ -n "${SHIP_EXTRA:-}" ]]; then
+    body+=$'\n\n'"$SHIP_EXTRA"
+fi
+authors="${SHIP_AUTHOR_MODEL:-}"
+for author in ${authors//,/ }; do
+    body+=$'\n\nAuthor model: '"$author"
+done
+body+=$'\n\nOpened by tools/ship.sh.'
+if api="$(gh api -X POST "repos/$slug/pulls" -f title="$1: $2" -f head="$branch" -f base=main -f body="$body" --jq '.number' 2>&1)"; then
+    pr="$api"
+else
+    pr="$(gh api -X GET "repos/$slug/commits/$sha/pulls" --jq '.[0].number // empty')"
+    if [[ -z "$pr" ]]; then
+        printf '%s\n' "$api" >&2
+        echo "ship: could not open a pull request for $branch." >&2
+        exit 1
     fi
-    authors="${SHIP_AUTHOR_MODEL:-}"
-    for author in ${authors//,/ }; do
-        body+=$'\n\nAuthor model: '"$author"
-    done
-    body+=$'\n\nOpened by tools/ship.sh.'
-    pr="$(gh api -X POST "repos/$slug/pulls" -f title="$1: $2" -f head="$branch" -f base=main -f body="$body" --jq '.number')"
 fi
 url="https://github.com/$slug/pull/$pr"
 printf '%s\n' "$url"
 
 deadline=$((SECONDS + wait_seconds))
-sha="$(git rev-parse HEAD)"
 while :; do
     report="$(check_runs "$sha")"
     registered="${report%%$'\t'*}"
