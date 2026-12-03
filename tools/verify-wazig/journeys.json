@@ -107,7 +107,7 @@
     },
     {
       "name": "navigation",
-      "pr": false,
+      "pr": true,
       "hub": null,
       "evidence": false,
       "chats": null,
@@ -130,7 +130,7 @@
     },
     {
       "name": "palette",
-      "pr": false,
+      "pr": true,
       "hub": null,
       "evidence": true,
       "chats": null,
@@ -276,7 +276,7 @@
     },
     {
       "name": "send-independence",
-      "pr": false,
+      "pr": true,
       "hub": "send-independence",
       "evidence": false,
       "chats": 2,
@@ -306,7 +306,7 @@
     },
     {
       "name": "hub-fault",
-      "pr": false,
+      "pr": true,
       "hub": "hub-fault",
       "evidence": true,
       "chats": 2,
@@ -358,7 +358,7 @@
     },
     {
       "name": "hub-rollback",
-      "pr": false,
+      "pr": true,
       "hub": "hub-rollback",
       "evidence": true,
       "chats": 2,
@@ -518,7 +518,7 @@
       "arguments": [
         "--verify-emoji-picker"
       ],
-      "pr": false,
+      "pr": true,
       "hub": "emoji-picker-glyphs",
       "evidence": true,
       "chats": 4,
@@ -535,7 +535,7 @@
     },
     {
       "name": "inline-links",
-      "pr": false,
+      "pr": true,
       "hub": "inline-links",
       "evidence": true,
       "chats": 4,
@@ -691,7 +691,7 @@
     },
     {
       "name": "archive",
-      "pr": false,
+      "pr": true,
       "hub": null,
       "evidence": false,
       "chats": null,
