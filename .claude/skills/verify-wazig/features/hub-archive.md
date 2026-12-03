@@ -18,7 +18,7 @@ Ctrl+E archives in WhatsApp. Ctrl+K, Show archived chats opens Archive. Ctrl+Shi
 
 ## Driving it with PowerShell UI Automation
 
-`check-hub-archive-evidence.py` checks requests, provider rows, desktop lists, screenshots, migration state and isolation. A newer message in an archived chat must raise a real Windows notification, so `notifications.json` records the two accepted notifications and CI keeps a red control that requires the original source to miss them. CI first builds original main and requires the same journey to fail because WhatsApp never acknowledges an archive. Candidate evidence then proves all four requested behaviors, the notification and migration.
+`check-hub-archive-evidence.py` checks requests, provider rows, desktop lists, screenshots, migration state and isolation. A newer message in an archived chat must make Windows accept a desktop notification, so the journey waits on the app's `notification: accepted` line for the exact chat and message, saves `notification-<phase>.png`, and requires the chat row back in the inbox with `archived` false in `notification-<phase>.chats.json`. `notifications.json` records both acceptances with their round-trip seconds, and CI keeps a red control that requires the original source to miss them. The banner itself belongs to the Windows shell, so no journey proves the drawn toast. CI first builds original main and requires the same journey to fail because WhatsApp never acknowledges an archive. Candidate evidence then proves all four requested behaviors, the notification acceptance and migration.
 
 ## Gotchas
 

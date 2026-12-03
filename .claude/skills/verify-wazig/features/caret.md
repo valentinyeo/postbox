@@ -16,7 +16,7 @@ Dispatch `feature=caret`; matching pull requests also run it. `Invoke-CaretJourn
 
 `caret.json` keeps both runs (`amoled` and `reapplied`) with the caret owner, rectangle, blink time, focus flag, per frame ink counts, timestamps and phase counts; `caret-<theme>-first.png`, `caret-<theme>-brightest.png` and a full screenshot are kept next to it. Each theme must show at least two on phases and two off phases. Failure contains `caret`.
 
-`Invoke-CaretAlignment` runs after the two theme series. It samples the composer, the Ctrl+F search box and the Ctrl+K palette box with ASCII, emoji, spaced and URL text, asserts that the caret sits within five pixels of the last glyph's ink edge, and keeps `alignment.json` with the per-case gap and `alignment-*-on.png` / `alignment-*-off.png` frames.
+`Invoke-CaretAlignment` runs after the two theme series. It samples the composer, the Ctrl+F search box and the Ctrl+K palette box with short, long, kerning, spaced, URL and emoji text, and requires the caret to land between two pixels left and five pixels right of the last glyph's ink edge; the single-emoji and emoji-ZWJ cases are held to one pixel left and two right. It keeps `alignment.json` with the per-case gap and `alignment-*-on.png` / `alignment-*-off.png` frames.
 
 ## Gotchas
 
