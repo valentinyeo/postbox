@@ -46,44 +46,114 @@ fi
 card_files="$(git diff --name-only origin/main...HEAD)"
 CARD_TEXT="$3" CARD_FILES="$card_files" python3 -c 'import os, sys; sys.path.insert(0, "tools"); from update_cards import validate; validate("Card: " + os.environ["CARD_TEXT"], os.environ["CARD_FILES"].splitlines())'
 
-nice -n 19 ionice -c3 tools/preflight-light.sh
-git push -u origin HEAD
-pr="$(gh pr list --head "$branch" --state open --json url --jq '.[0].url // empty')"
-if [[ -z "$pr" ]]; then
-    body="$(git log --reverse --format='- %s' origin/main..HEAD)"
-    body+=$'\n\nCard: '"$3"$'\n\nProof: '"$4"
-    if [[ -n "${SHIP_EXTRA:-}" ]]; then
-        body+=$'\n\n'"$SHIP_EXTRA"
-    fi
-    authors="${SHIP_AUTHOR_MODEL:-}"
-    for author in ${authors//,/ }; do
-        body+=$'\n\nAuthor model: '"$author"
-    done
-    body+=$'\n\nOpened by tools/ship.sh.'
-    pr="$(gh pr create --base main --head "$branch" --title "$1: $2" --body "$body")"
+slug="$(git remote get-url origin | sed -E 's|^[a-z+]+://[^/]+/||; s|^[^/]+:||; s|\.git$||')"
+repo="${slug#*/}"
+if [[ "$slug" != */* || -z "$repo" || "$repo" == */* ]]; then
+    echo 'ship: origin must be a GitHub repository written as <owner>/<repo>.' >&2
+    exit 1
 fi
-printf '%s\n' "$pr"
+
+wait_checks="${SHIP_WAIT_CHECKS:-$HOME/.local/share/vstack/tools/gh-wrapper/wait-checks}"
+
+check_runs() {
+    gh api -X GET "repos/$slug/commits/$1/check-runs?per_page=100" \
+        --jq '[(.check_runs | length), (.check_runs | map(select(.status != "completed")) | length), (.check_runs | map(select(.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out") | .name) | join(", "))] | @tsv'
+}
+
+sha="$(git rev-parse HEAD)"
+git push -u origin HEAD
+body="$(git log --reverse --format='- %s' origin/main..HEAD)"
+body+=$'\n\nCard: '"$3"$'\n\nProof: '"$4"
+if [[ -n "${SHIP_EXTRA:-}" ]]; then
+    body+=$'\n\n'"$SHIP_EXTRA"
+fi
+authors="${SHIP_AUTHOR_MODEL:-}"
+for author in ${authors//,/ }; do
+    body+=$'\n\nAuthor model: '"$author"
+done
+body+=$'\n\nOpened by tools/ship.sh.'
+if api="$(gh api -X POST "repos/$slug/pulls" -f title="$1: $2" -f head="$branch" -f base=main -f body="$body" --jq '.number' 2>&1)"; then
+    pr="$api"
+else
+    pr="$(gh api -X GET "repos/$slug/commits/$sha/pulls" --jq '.[0].number // empty')"
+    if [[ -z "$pr" ]]; then
+        printf '%s\n' "$api" >&2
+        echo "ship: could not open a pull request for $branch." >&2
+        exit 1
+    fi
+fi
+url="https://github.com/$slug/pull/$pr"
+printf '%s\n' "$url"
 
 deadline=$((SECONDS + wait_seconds))
 while :; do
-    info="$(gh pr view "$pr" --json state,mergeCommit,statusCheckRollup)"
-    failed="$(jq -r '[.statusCheckRollup[]? | select((.name == "ci" or .name == "tdlib" or .name == "windows-smoke") and (.conclusion == "FAILURE" or .conclusion == "CANCELLED" or .conclusion == "TIMED_OUT")) | .name] | join(", ")' <<< "$info")"
-    if [[ -n "$failed" ]]; then
-        echo "ship: required check failed ($failed): $pr" >&2
+    report="$(check_runs "$sha")"
+    registered="${report%%$'\t'*}"
+    if [[ "$registered" != 0 ]]; then
+        break
+    fi
+    remaining=$((deadline - SECONDS))
+    if (( remaining <= 0 )); then
+        echo "ship: timed out after ${wait_seconds}s waiting for checks to appear: $url" >&2
         exit 1
     fi
-    state="$(jq -er '.state' <<< "$info")"
-    case "$state" in
-        MERGED)
-            merge="$(jq -er '.mergeCommit.oid' <<< "$info")"
-            printf 'Merged: %s\n' "$merge"
+    sleep "$(( remaining < 60 ? remaining : 60 ))"
+done
+
+if [[ -x "$wait_checks" ]]; then
+    while :; do
+        status=0
+        "$wait_checks" "$slug" "$pr" || status=$?
+        if (( status == 0 )); then
             break
-            ;;
-        CLOSED)
-            echo "ship: PR was closed without merging: $pr" >&2
+        fi
+        if (( status == 1 )); then
+            echo "ship: a required check failed: $url" >&2
+            exit 1
+        fi
+        if (( SECONDS >= deadline )); then
+            echo "ship: timed out after ${wait_seconds}s waiting for checks: $url" >&2
+            exit 1
+        fi
+    done
+else
+    while :; do
+        report="$(check_runs "$sha")"
+        rest="${report#*$'\t'}"
+        pending="${rest%%$'\t'*}"
+        failed="${rest#*$'\t'}"
+        if [[ -n "$failed" ]]; then
+            echo "ship: required check failed ($failed): $url" >&2
+            exit 1
+        fi
+        if [[ "$pending" == 0 ]]; then
+            break
+        fi
+        remaining=$((deadline - SECONDS))
+        if (( remaining <= 0 )); then
+            echo "ship: timed out after ${wait_seconds}s waiting for checks: $url" >&2
+            exit 1
+        fi
+        sleep "$(( remaining < 60 ? remaining : 60 ))"
+    done
+fi
+
+while :; do
+    info="$(gh api -X GET "repos/$slug/pulls/$pr" --jq '[.state, (.merged | tostring), (.merge_commit_sha // "")] | @tsv')"
+    state="${info%%$'\t'*}"
+    tail="${info#*$'\t'}"
+    merged="${tail%%$'\t'*}"
+    merge="${tail#*$'\t'}"
+    case "$state" in
+        open) ;;
+        closed)
+            if [[ "$merged" == true ]]; then
+                printf 'Merged: %s\n' "$merge"
+                break
+            fi
+            echo "ship: PR was closed without merging: $url" >&2
             exit 1
             ;;
-        OPEN) ;;
         *)
             echo "ship: unexpected PR state: $state" >&2
             exit 1
@@ -91,10 +161,10 @@ while :; do
     esac
     remaining=$((deadline - SECONDS))
     if (( remaining <= 0 )); then
-        echo "ship: timed out after ${wait_seconds}s waiting for automerge: $pr" >&2
+        echo "ship: timed out after ${wait_seconds}s waiting for automerge: $url" >&2
         exit 1
     fi
-    sleep "$((remaining < 30 ? remaining : 30))"
+    sleep "$((remaining < 60 ? remaining : 60))"
 done
 
 git fetch --no-tags origin main
@@ -117,5 +187,5 @@ while :; do
         echo "ship: timed out after ${wait_seconds}s waiting for a release tag containing $merge" >&2
         exit 1
     fi
-    sleep "$((remaining < 30 ? remaining : 30))"
+    sleep "$((remaining < 60 ? remaining : 60))"
 done

@@ -20,10 +20,10 @@ for name in ('.claude/hooks/preflight-guard.sh', 'tools/ship.sh'):
         print(f'{name}: [J1] local pushes must not run full preflight or Zig; use tools/preflight-light.sh')
         failed = True
     if name.endswith('ship.sh'):
-        light = re.search(r'(?m)^(?:nice -n \d+ (?:ionice -c\d+ )?)?(?:bash )?tools/preflight-light\.sh\s*$', source)
-    else:
-        light = '"$ROOT/tools/preflight-light.sh" "$ROOT"' in source
-    if not light:
+        if 'preflight-light.sh' in source:
+            print(f'{name}: [J1] shipping must not run local checks; GitHub CI runs them')
+            failed = True
+    elif '"$ROOT/tools/preflight-light.sh" "$ROOT"' not in source:
         print(f'{name}: [J1] local pushes must invoke tools/preflight-light.sh')
         failed = True
 sys.exit(1 if failed else 0)
@@ -115,6 +115,18 @@ for file in .claude/hooks/preflight-guard.sh tools/ship.sh; do
         echo "ok: [J1] rejects $command in $file"
     done
 done
+
+cp "$ROOT/.claude/hooks/preflight-guard.sh" "$TMP/policy/.claude/hooks/preflight-guard.sh"
+cp "$ROOT/tools/ship.sh" "$TMP/policy/tools/ship.sh"
+printf '%s\n' 'nice -n 19 ionice -c3 tools/preflight-light.sh' >> "$TMP/policy/tools/ship.sh"
+status=0
+check_local_entrypoints "$TMP/policy" > "$TMP/policy-output" || status=$?
+if [ "$status" != 1 ] || ! grep -Fq 'tools/ship.sh: [J1]' "$TMP/policy-output"; then
+    cat "$TMP/policy-output" >&2
+    echo 'FAIL: [J1] must reject local light checks in tools/ship.sh' >&2
+    exit 1
+fi
+echo 'ok: [J1] rejects local light checks in tools/ship.sh'
 
 python3 - "$ROOT" "$TMP/policy" <<'PYTHON'
 from pathlib import Path
