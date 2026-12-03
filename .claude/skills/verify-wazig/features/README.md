@@ -2,7 +2,7 @@
 
 Start with [the skill](../SKILL.md). The offline desktop journeys use the real native window, not the existing headless smoke modes. Each run creates a separate profile and synthetic cached chats `Verification Alpha` and `Verification Beta`, without provider login. Menus seeds one synthetic cached message to reach both message menus; text-comparison loads its synthetic paragraph from `src/verify_text.json`. The baseline is the Graphite theme (internal name `amoled`), saved-scale default of 100%, combined inbox, Alpha selected and an empty composer. Never change the product's default font or scale to suit the harness.
 
-Journey IDs, automatic PR coverage and fixture modes are defined in [journeys.json](../../../../tools/verify-wazig/journeys.json). Read `features/<name>.md` for each registered journey's user-facing recipe. Three long journeys keep their one guide in [FEATURE-MAP.md](../../../../tools/verify-wazig/FEATURE-MAP.md): `real-size` (#journey-real-size), `deep-links` (#journey-deep-links) and `dictation-live` (#journey-dictation-live). Add a journey through one registry entry and its own files; do not maintain another catalog here.
+Journey IDs, automatic PR coverage and fixture modes are defined in [journeys.json](../../../../tools/verify-wazig/journeys.json). A registry `pr: true` names a journey that [pr-journeys.json](../../../../tools/verify-wazig/pr-journeys.json) also selects on a matching pull request, and the two lists name the same journeys; the nightly schedule and a `feature=all` dispatch run every registered journey. Read `features/<name>.md` for each registered journey's user-facing recipe. Three long journeys keep their one guide in [FEATURE-MAP.md](../../../../tools/verify-wazig/FEATURE-MAP.md): `real-size` (#journey-real-size), `deep-links` (#journey-deep-links) and `dictation-live` (#journey-dictation-live). Add a journey through one registry entry and its own files; do not maintain another catalog here.
 
 Harness name in each map: `PowerShell UI Automation`. Dispatch with `gh workflow run verify.yml -f feature=<ID>`, watch with `--interval 60`, download `verify-wazig-<ID>` and inspect the images. Other than registered automatic PR coverage, journeys remain dispatchable; never claim skipped coverage as verification.
 
@@ -18,7 +18,7 @@ The `workspace-icons` journey verifies rounded Slack workspace icon badges, the 
 
 ## Thirty-day source sweep
 
-Window: 2026-10-31 through 2026-11-30, ending at `15b7f4d`. This pass re-read the same window through 2026-12-02 ending at `5588a4d` and added the rows at the end of the table. These are source dispositions, not live-pass results.
+Window: 2026-11-03 through 2026-12-03, ending at `70f5215`. Two earlier passes covered 2026-10-31 through 2026-12-02 at `15b7f4d` and `5588a4d`. Every ticket the window's `src/` commits name now has a row: three internal changes (SOFT-2508, SOFT-2510, SOFT-2512) had none and were added at the end of the table. These are source dispositions, not live-pass results.
 
 | Recent change | Source | Journey or missing prerequisite |
 |---|---|---|
@@ -57,6 +57,9 @@ Window: 2026-10-31 through 2026-11-30, ending at `15b7f4d`. This pass re-read th
 | `b11fd97`, `79309e1`: a long pasted list keeps its first lines in view | `src/main.zig:composeRevealTop` | `drafts` pastes a numbered list and requires the first line visible, a stable height and under half the chat. |
 | `6f98d3c`: every update note line names its ticket and a real title | `src/update.zig` | Unreachable: the fixture suppresses update offers, and `src/update.zig` unit tests assert the note text. |
 | `2efdae5`, `cc45db5`: Send a GIF against a loopback GIPHY look-alike | `src/main.zig:openGifPicker`, `src/giphy_catalogue.zig` | `gif-picker` requires the missing-key notice, a search and download retry, the served original's hash and the captioned, replied send. |
+| `53c6f01`, `2893787`: message-box and reply-quote heights live in their own layout files | `src/message_layout.zig`, `src/quote_layout.zig` | No user-facing change: a pure layout extraction covered by the `src/message_layout.zig` tests and `tools/test_reaction_layout.py`; no journey claim changed. |
+| `52149dc`, `0dfe8a2`, `b80300d`, `ed0c284`, `bfb7c1a`: archive state and completion decisions resolve through one model | `src/archive_state.zig`, `src/archive_rules.zig` | No user-facing change: behavior is unchanged and covered by `src/archive_actions_test.zig`; `archive`, `archive-bulk`, `archive-inbox` and `hub-archive` keep the visible archive contracts. |
+| `1fa8952`, `b76ed6a`, `98e6bd5`, `5dd4ad6`, `f37dcbe`: failed background steps are written to the launch log | `src/main.zig`, `tools/empty-catch-limits.txt` | No user-facing change: launch-log lines only, gated by `tools/check-no-empty-catch.sh`; no journey reads them. |
 
 ## Recent changes coverage
 

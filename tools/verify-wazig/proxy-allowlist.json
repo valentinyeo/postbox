@@ -82,7 +82,7 @@
   {
     "file": "journey-hub-archive.ps1",
     "assertion": "(Get-Content $log -Raw).Contains(\"notification: accepted chat=business:notification-$phase@s.whatsapp.net message=$id\")",
-    "reason": "The log line is matched verbatim with its chat identity and message id, so no other notification line can satisfy it."
+    "reason": "This is the app's own acceptance line, matched verbatim with its chat identity and message id; the same step saves notification-<phase>.png and requires the inbox row with archived false in notification-<phase>.chats.json, and the banner itself is drawn by the Windows shell."
   },
   {
     "file": "postbox-upgrade.ps1",
