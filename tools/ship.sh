@@ -58,7 +58,7 @@ wait_checks="${SHIP_WAIT_CHECKS:-$HOME/.local/share/vstack/tools/gh-wrapper/wait
 
 check_runs() {
     gh api -X GET "repos/$slug/commits/$1/check-runs?per_page=100" \
-        --jq '[(.check_runs | map(select(.status != "completed")) | length), (.check_runs | map(select(.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out") | .name) | join(", "))] | @tsv'
+        --jq '[(.check_runs | length), (.check_runs | map(select(.status != "completed")) | length), (.check_runs | map(select(.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out") | .name) | join(", "))] | @tsv'
 }
 
 git push -u origin HEAD
@@ -80,6 +80,21 @@ url="https://github.com/$slug/pull/$pr"
 printf '%s\n' "$url"
 
 deadline=$((SECONDS + wait_seconds))
+sha="$(git rev-parse HEAD)"
+while :; do
+    report="$(check_runs "$sha")"
+    registered="${report%%$'\t'*}"
+    if [[ "$registered" != 0 ]]; then
+        break
+    fi
+    remaining=$((deadline - SECONDS))
+    if (( remaining <= 0 )); then
+        echo "ship: timed out after ${wait_seconds}s waiting for checks to appear: $url" >&2
+        exit 1
+    fi
+    sleep "$(( remaining < 60 ? remaining : 60 ))"
+done
+
 if [[ -x "$wait_checks" ]]; then
     while :; do
         status=0
@@ -97,11 +112,11 @@ if [[ -x "$wait_checks" ]]; then
         fi
     done
 else
-    sha="$(git rev-parse HEAD)"
     while :; do
         report="$(check_runs "$sha")"
-        pending="${report%%$'\t'*}"
-        failed="${report#*$'\t'}"
+        rest="${report#*$'\t'}"
+        pending="${rest%%$'\t'*}"
+        failed="${rest#*$'\t'}"
         if [[ -n "$failed" ]]; then
             echo "ship: required check failed ($failed): $url" >&2
             exit 1
