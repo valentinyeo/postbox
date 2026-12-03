@@ -20,12 +20,12 @@ class NightlyVerificationTests(unittest.TestCase):
     def events(self, workflow):
         return workflow.get('on', workflow.get(True))
 
-    def plan_step(self, workflow, step_id):
+    def plan_step(self, workflow, step_id, event='schedule', feature='all'):
         step = next(step for step in workflow['jobs']['plan']['steps'] if step.get('id') == step_id)
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp) / 'outputs'
             result = subprocess.run([sys.executable, '-c', step['run']], cwd=ROOT, capture_output=True,
-                                    text=True, env=dict(os.environ, EVENT_NAME='schedule', FEATURE='search',
+                                    text=True, env=dict(os.environ, EVENT_NAME=event, FEATURE=feature,
                                                        GITHUB_OUTPUT=str(output)))
             self.assertEqual(result.returncode, 0, result.stderr)
             return dict(line.split('=', 1) for line in output.read_text().splitlines())
@@ -48,7 +48,8 @@ class NightlyVerificationTests(unittest.TestCase):
 
     def test_planted_workflow_runs_only_nightly_and_manually(self):
         events = self.events(self.planted)
-        self.assertEqual(events, {'schedule': [{'cron': '40 2 * * *'}], 'workflow_dispatch': None})
+        self.assertEqual(set(events), {'schedule', 'workflow_dispatch'})
+        self.assertEqual(events['workflow_dispatch']['inputs']['feature']['default'], 'all')
         self.assertEqual(events['schedule'], self.events(self.workflow)['schedule'])
         self.assertEqual(self.planted['permissions'], {'contents': 'read'})
         self.assertEqual(self.planted['concurrency']['group'], 'planted-${{ github.ref }}')
@@ -85,6 +86,23 @@ class NightlyVerificationTests(unittest.TestCase):
         self.assertIn('Invoke-VoiceDownloadJourney', red)
         self.assertIn('transcript-copy.ps1', clean)
         self.assertIn('Invoke-VoiceDownloadJourney', clean)
+
+    def test_dispatch_selects_only_requested_planted_journey(self):
+        outputs = self.plan_step(self.planted, 'planted', event='workflow_dispatch', feature='slack-sort')
+        self.assertEqual(json.loads(outputs['planted']), {'include': [{'feature': 'slack-sort', 'patch': 'slack-sort'}]})
+
+    def test_schedule_ignores_dispatch_filter(self):
+        outputs = self.plan_step(self.planted, 'planted', feature='slack-sort')
+        self.assertGreater(len(json.loads(outputs['planted'])['include']), 1)
+
+    def test_dispatch_rejects_unknown_planted_journey(self):
+        step = next(step for step in self.planted['jobs']['plan']['steps'] if step.get('id') == 'planted')
+        with tempfile.TemporaryDirectory() as temp:
+            result = subprocess.run([sys.executable, '-c', step['run']], cwd=ROOT, capture_output=True, text=True,
+                                    env=dict(os.environ, EVENT_NAME='workflow_dispatch', FEATURE='missing',
+                                             GITHUB_OUTPUT=str(Path(temp) / 'outputs')))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('Unknown planted journey: missing', result.stderr)
 
     def test_schedule_retains_every_planted_journey(self):
         outputs = self.plan_step(self.planted, 'planted')

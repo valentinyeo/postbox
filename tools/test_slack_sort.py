@@ -110,6 +110,44 @@ class SlackSortEvidenceTests(unittest.TestCase):
     def test_fixture_python_syntax(self):
         ast.parse((ROOT / 'tools/verify-wazig/fake-hub.py').read_text())
 
+    def test_fixture_starts_without_reverse_dns(self):
+        import runpy
+        import threading
+        from unittest.mock import patch
+        from urllib.request import Request, urlopen
+
+        fixture = runpy.run_path(str(ROOT / 'tools/verify-wazig/fake-hub.py'))
+        port = self.folder / 'port.txt'
+        requests = self.folder / 'requests.jsonl'
+        servers = []
+
+        def ready(server):
+            servers.append(server)
+            self.assertEqual(int(port.read_text()), server.server_address[1])
+            self.assertEqual(len(server.state.sort_times), 8)
+            server.timeout = 1
+            worker = threading.Thread(target=server.handle_request)
+            worker.start()
+            try:
+                request = Request(
+                    f'http://127.0.0.1:{server.server_address[1]}/v1/wazig/chats?archived=false',
+                    headers={'Authorization': 'Bearer fixture-key-not-a-secret'})
+                with urlopen(request, timeout=2) as response:
+                    rows = json.load(response)
+                self.assertEqual({row['jid'] for row in rows}, set(server.state.sort_times))
+            finally:
+                worker.join(timeout=2)
+
+        with patch.dict('os.environ', GITHUB_ACTIONS='true'), \
+                patch.object(sys, 'argv', ['fake-hub.py', '--slack-sort', '--port-file', str(port), '--log', str(requests)]), \
+                patch('socket.getfqdn', side_effect=RuntimeError('reverse DNS unavailable')), \
+                patch('http.server.ThreadingHTTPServer.serve_forever', ready):
+            try:
+                fixture['main']()
+            finally:
+                for server in servers:
+                    server.server_close()
+
 
 class SlackArchiveEvidenceTests(unittest.TestCase):
     def setUp(self):

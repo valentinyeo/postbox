@@ -370,7 +370,7 @@ class JourneyRegistryTests(unittest.TestCase):
         server.server_port = 1234
         with patch.dict(os.environ, GITHUB_ACTIONS='true'), patch.object(sys, 'argv', ['fake-hub.py', '--extra-mode',
                 '--port-file', str(self.root / 'port'), '--log', str(self.root / 'log')]), \
-                patch.dict(namespace['main'].__globals__, ThreadingHTTPServer=server):
+                patch.dict(namespace['main'].__globals__, FixtureServer=server):
             namespace['main']()
         self.assertEqual(server.call_args.args[1].__name__, 'ExtraHandler')
         marker_namespace = runpy.run_path(str(self.root / 'tools/check_private_markers.py'))

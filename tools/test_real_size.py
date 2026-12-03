@@ -174,7 +174,7 @@ class RealSizeTests(unittest.TestCase):
         for mode in ('search', 'voice', 'reply', 'palette-archived'):
             with self.subTest(mode=mode):
                 server = Mock(server_port=1234)
-                with patch.dict(HUB['main'].__globals__, ThreadingHTTPServer=Mock(return_value=server),
+                with patch.dict(HUB['main'].__globals__, FixtureServer=Mock(return_value=server),
                                 voice_playback_bytes=lambda: b'fixture'), \
                         patch.dict('os.environ', GITHUB_ACTIONS='true'), \
                         patch.object(sys, 'argv', ['fake-hub.py', '--' + mode, '--port-file', str(self.folder / 'port'),
